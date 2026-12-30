@@ -1,0 +1,68 @@
+name: PuckFrame
+options:
+  bundleIdPrefix: com.gianny
+  deploymentTarget:
+    iOS: "17.0"
+  createIntermediateGroups: true
+
+settings:
+  base:
+    SWIFT_VERSION: "5.0"
+    TARGETED_DEVICE_FAMILY: "1"
+    MARKETING_VERSION: "1.0"
+    CURRENT_PROJECT_VERSION: "1"
+  configs:
+    Release:
+      SWIFT_OPTIMIZATION_LEVEL: "-Osize"
+      GCC_OPTIMIZATION_LEVEL: "s"
+      DEAD_CODE_STRIPPING: YES
+      COPY_PHASE_STRIP: YES
+      STRIP_INSTALLED_PRODUCT: YES
+      DEBUG_INFORMATION_FORMAT: dwarf
+      ENABLE_TESTABILITY: NO
+
+targets:
+  PuckFrame:
+    type: application
+    platform: iOS
+    deploymentTarget: "17.0"
+    sources:
+      - PuckFrame
+    info:
+      path: PuckFrame/Info.plist
+      properties:
+        CFBundleDisplayName: PuckFrame
+        CFBundleShortVersionString: "$(MARKETING_VERSION)"
+        CFBundleVersion: "$(CURRENT_PROJECT_VERSION)"
+        NSCameraUsageDescription: "PuckFrame usa la cámara para proponerte encuadres y hacer la foto."
+        NSPhotoLibraryAddUsageDescription: "PuckFrame guarda en tu fototeca las fotos que editas."
+        NSPhotoLibraryUsageDescription: "PuckFrame usa la foto que eliges para proponerle un encuadre."
+        UIRequiresFullScreen: true
+        UILaunchScreen:
+          UIColorName: LaunchBackground
+        UIApplicationSceneManifest:
+          UIApplicationSupportsMultipleScenes: false
+        UISupportedInterfaceOrientations:
+          - UIInterfaceOrientationPortrait
+          - UIInterfaceOrientationLandscapeLeft
+          - UIInterfaceOrientationLandscapeRight
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.gianny.puckframe
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
+        CODE_SIGN_STYLE: Automatic
+        DEVELOPMENT_TEAM: ""
+        ARCHS: arm64
+        VALID_ARCHS: arm64
+        ONLY_ACTIVE_ARCH: NO
+
+schemes:
+  PuckFrame:
+    build:
+      targets:
+        PuckFrame: all
+    run:
+      config: Debug
+    archive:
+      config: Release
