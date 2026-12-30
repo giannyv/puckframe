@@ -1,0 +1,57 @@
+name: Build IPA
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: macos-26
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+
+      - name: Generar icono (no se versiona el PNG)
+        run: python3 scripts/make_icon.py
+
+      - name: Instalar XcodeGen
+        run: brew install xcodegen
+
+      - name: Generar proyecto Xcode
+        run: xcodegen generate
+
+      - name: Compilar sin firmar (Release, arm64)
+        run: |
+          xcodebuild \
+            -project PuckFrame.xcodeproj \
+            -scheme PuckFrame \
+            -sdk iphoneos \
+            -configuration Release \
+            -destination 'generic/platform=iOS' \
+            -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY="" \
+            build
+
+      - name: Empaquetar IPA
+        run: |
+          APP_PATH="build/Build/Products/Release-iphoneos/PuckFrame.app"
+          test -d "$APP_PATH"
+          rm -rf Payload PuckFrame.ipa
+          mkdir Payload
+          cp -R "$APP_PATH" Payload/
+          find Payload -name "*.dSYM" -prune -exec rm -rf {} +
+          zip -qr PuckFrame.ipa Payload
+          echo "Tamaño del IPA:"
+          ls -lh PuckFrame.ipa
+          echo "Contenido:"
+          unzip -l PuckFrame.ipa | head -30
+
+      - name: Subir artefacto
+        uses: actions/upload-artifact@v5
+        with:
+          name: PuckFrame-ipa
+          path: PuckFrame.ipa
+          if-no-files-found: error
